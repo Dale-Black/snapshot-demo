@@ -11,20 +11,20 @@ using InteractiveUtils
 md"""
 # Snapshot Demos
 
-A handful of Pluto notebooks, compiled to **WebAssembly** and running **live in your
-browser** — no server, no kernel. Pick one from the sidebar:
+A handful of Pluto notebooks compiled to **WebAssembly** and running **live in your
+browser** with no server and no kernel. Pick one from the sidebar:
 
-- **Interactive Slider** — a working `@bind` slider; drag it and the values recompute instantly.
-- **Comparing Two Groups** — a couple of interactive inputs at once.
-- **Combined Widgets** — *intentionally* shows a current WasmTarget limit (a `combine()`‑shaped bond). It's published as a **static snapshot**, and labelled `limited`.
-- **A static report** — a plain, read‑only notebook. Not everything needs to be interactive — and that's fine.
+- **Interactive Slider**: a working `@bind` slider that recomputes instantly as you drag.
+- **Comparing Two Groups**: multiple interactive controls updating together.
+- **Combined Widgets**: *intentionally* shows a current WasmTarget limit (a `combine()`-shaped bond), published cleanly as a **static snapshot** and labelled `limited`.
+- **A static report**: a plain, read-only notebook. Not everything needs to be interactive.
 
 Everything here is one GitHub repo of `.jl` files, published automatically by
-[Snapshot](https://snapshot.show).
+[Snapshot.show](https://snapshot.show).
 
 > This landing page is itself just a notebook named `index.jl`. Naming a notebook
-> `index.jl` / `home.jl` — or setting `home = "…"` in `snapshot.toml` — makes it the
-> collection's homepage. No app required.
+> `index.jl` or `home.jl` (or setting `home = "..."` in `snapshot.toml`) makes it the
+> collection homepage with no custom app required.
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
