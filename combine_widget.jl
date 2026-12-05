@@ -2,7 +2,7 @@
 # v0.20.28
 
 #> [frontmatter]
-#> title = "Combined Widgets & Fallback"
+#> title = "Combined Controls & Fallback"
 
 using Markdown
 using InteractiveUtils
@@ -21,26 +21,25 @@ end
 
 # ╔═╡ bb000000-0000-4000-8000-000000000000
 md"""
-> ⚠️ **Live cells + an intentional fallback, side by side.**
->
-> This notebook has **three** `@bind` widgets:
-> 1. a plain **slider** that compiles to WebAssembly and recomputes live;
-> 2. a `combine()`-shaped **multi-input widget** (color dropdown + slider → NamedTuple) that also compiles live to WebAssembly;
-> 3. a **host-filesystem cell** (`readdir`) that cannot run in standalone browser WebAssembly, so it degrades cleanly to a static snapshot with a clear "Not interactive in this export" note.
->
-> Interactivity is judged **per cell**, so one unsupported cell never sinks the rest. Because one cell fell back, the sidebar labels this notebook `limited`.
+# Combined Controls & Graceful Fallback
+
+Snapshot judges interactivity **per cell**, so one unsupported operation never breaks the rest of a notebook.
+
+1. A single `@bind` slider compiles to WebAssembly and recomputes live.
+2. A multi-input `combine()`-style control (two sliders bound to one `NamedTuple`) also compiles live to WebAssembly.
+3. A host-filesystem cell (`readdir`) cannot run in standalone browser WebAssembly, so it degrades cleanly to a static snapshot and marks the notebook `limited` in the sidebar.
 """
 
 # ╔═╡ bb000008-0000-4000-8000-000000000008
-md"### ✅ A working slider (compiles to WebAssembly)"
+md"## Single slider"
 
 # ╔═╡ bb000005-0000-4000-8000-000000000005
 begin
 	struct TinySlider
 		max
 	end
-	Base.show(io::IO, ::MIME"text/html", s::TinySlider) = write(io, "<input type=range value=1 min=1 max=$(s.max)>")
-	Bonds.initial_value(::TinySlider) = 1
+	Base.show(io::IO, ::MIME"text/html", s::TinySlider) = write(io, "<input type=range value=4 min=1 max=$(s.max)>")
+	Bonds.initial_value(::TinySlider) = 4
 	Bonds.possible_values(s::TinySlider) = 1:s.max
 end
 
@@ -48,32 +47,36 @@ end
 @bind k TinySlider(12)
 
 # ╔═╡ bb000007-0000-4000-8000-000000000007
-md"`k` = **$(k)**, and `k²` = **$(k^2)** (updates live as you drag)."
+md"`k` = **$(k)**, `k²` = **$(k^2)**, `k³` = **$(k^3)**"
 
 # ╔═╡ bb000009-0000-4000-8000-000000000009
-md"### ✅ A `combine()`-shaped widget (compiles to WebAssembly too)"
+md"## Combined multi-input control"
 
 # ╔═╡ bb000001-0000-4000-8000-000000000001
 import AbstractPlutoDingetjes.Bonds
 
 # ╔═╡ bb000002-0000-4000-8000-000000000002
 begin
-	struct DuoWidget end
-	function Base.show(io::IO, ::MIME"text/html", ::DuoWidget)
-		write(io, "<span style=\"display:inline-flex;align-items:center;gap:0.75rem\"><select style=\"padding:0.3rem 0.6rem;border-radius:0.5rem;border:1px solid var(--color-base-300);background:var(--color-base-100);color:var(--color-base-content);font:inherit\"><option selected value=\"#6064eb\">Periwinkle (#6064eb)</option><option value=\"#e2648b\">Rose (#e2648b)</option><option value=\"#3aa374\">Emerald (#3aa374)</option><option value=\"#e09624\">Amber (#e09624)</option><option value=\"#1a2230\">Ink (#1a2230)</option></select><input type=range min=1 max=5 value=2></span>")
+	struct PairSliders end
+	function Base.show(io::IO, ::MIME"text/html", ::PairSliders)
+		write(io, "<span style=\"display:inline-flex;flex-wrap:wrap;align-items:center;gap:1.25rem;font-size:.92rem\"><label style=\"display:inline-flex;align-items:center;gap:.5rem\"><strong>a</strong><input type=range min=1 max=12 value=3 style=\"width:9rem\"></label><label style=\"display:inline-flex;align-items:center;gap:.5rem\"><strong>b</strong><input type=range min=1 max=12 value=4 style=\"width:9rem\"></label></span>")
 	end
-	Bonds.initial_value(::DuoWidget) = missing
-	Bonds.transform_value(::DuoWidget, raw) = raw === missing ? missing : (color=string(raw[1]), n=Int(raw[2]))
+	Bonds.initial_value(::PairSliders) = missing
+	Bonds.transform_value(::PairSliders, raw) = raw === missing ? missing : (a=Int(raw[1]), b=Int(raw[2]))
 end
 
 # ╔═╡ bb000003-0000-4000-8000-000000000003
-@bind duo DuoWidget()
+@bind pair PairSliders()
 
 # ╔═╡ bb000004-0000-4000-8000-000000000004
-duo === missing ? "color #6064eb n 2" : "color $(duo.color) n $(duo.n)"
+let
+	a, b = pair === missing ? (3, 4) : (pair.a, pair.b)
+	h = floor(sqrt(Float64(a^2 + b^2)) * 100.0 + 0.5) / 100.0
+	md"Legs **a = $(a)** and **b = $(b)**: `a² + b²` = **$(a^2 + b^2)**, hypotenuse **c = $(h)**."
+end
 
 # ╔═╡ bb000010-0000-4000-8000-000000000010
-md"### ⚠️ Host filesystem I/O (intentional static fallback)"
+md"## Host filesystem I/O (intentional static fallback)"
 
 # ╔═╡ bb000011-0000-4000-8000-000000000011
 @bind n_files TinySlider(5)
@@ -116,7 +119,7 @@ version = "1.4.0"
 # ╠═bb000007-0000-4000-8000-000000000007
 # ╟─bb000009-0000-4000-8000-000000000009
 # ╟─bb000001-0000-4000-8000-000000000001
-# ╠═bb000002-0000-4000-8000-000000000002
+# ╟─bb000002-0000-4000-8000-000000000002
 # ╠═bb000003-0000-4000-8000-000000000003
 # ╠═bb000004-0000-4000-8000-000000000004
 # ╟─bb000010-0000-4000-8000-000000000010
