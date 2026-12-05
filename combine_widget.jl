@@ -33,6 +33,12 @@ Snapshot judges interactivity **per cell**, so one unsupported operation never b
 # ╔═╡ bb000008-0000-4000-8000-000000000008
 md"## Single slider"
 
+# ╔═╡ bb000009-0000-4000-8000-000000000009
+md"## Combined multi-input control"
+
+# ╔═╡ bb000001-0000-4000-8000-000000000001
+import AbstractPlutoDingetjes.Bonds
+
 # ╔═╡ bb000005-0000-4000-8000-000000000005
 begin
 	struct TinySlider
@@ -49,17 +55,11 @@ end
 # ╔═╡ bb000007-0000-4000-8000-000000000007
 md"`k` = **$(k)**, `k²` = **$(k^2)**, `k³` = **$(k^3)**"
 
-# ╔═╡ bb000009-0000-4000-8000-000000000009
-md"## Combined multi-input control"
-
-# ╔═╡ bb000001-0000-4000-8000-000000000001
-import AbstractPlutoDingetjes.Bonds
-
 # ╔═╡ bb000002-0000-4000-8000-000000000002
 begin
 	struct PairSliders end
 	function Base.show(io::IO, ::MIME"text/html", ::PairSliders)
-		write(io, "<span style=\"display:inline-flex;flex-wrap:wrap;align-items:center;gap:1.25rem;font-size:.92rem\"><label style=\"display:inline-flex;align-items:center;gap:.5rem\"><strong>a</strong><input type=range min=1 max=12 value=3 style=\"width:9rem\"></label><label style=\"display:inline-flex;align-items:center;gap:.5rem\"><strong>b</strong><input type=range min=1 max=12 value=4 style=\"width:9rem\"></label></span>")
+		write(io, "<span style=\"display:inline-flex;flex-wrap:wrap;align-items:center;gap:1.25rem;font-size:.92rem\"><label style=\"display:inline-flex;align-items:center;gap:.5rem\"><strong>width</strong><input type=range min=1 max=12 value=3 style=\"width:9rem\"></label><label style=\"display:inline-flex;align-items:center;gap:.5rem\"><strong>height</strong><input type=range min=1 max=12 value=4 style=\"width:9rem\"></label></span>")
 	end
 	Bonds.initial_value(::PairSliders) = missing
 	Bonds.transform_value(::PairSliders, raw) = raw === missing ? missing : (a=Int(raw[1]), b=Int(raw[2]))
@@ -69,11 +69,7 @@ end
 @bind pair PairSliders()
 
 # ╔═╡ bb000004-0000-4000-8000-000000000004
-let
-	a, b = pair === missing ? (3, 4) : (pair.a, pair.b)
-	h = floor(sqrt(Float64(a^2 + b^2)) * 100.0 + 0.5) / 100.0
-	md"Legs **a = $(a)** and **b = $(b)**: `a² + b²` = **$(a^2 + b^2)**, hypotenuse **c = $(h)**."
-end
+pair === missing ? "3 × 4 rectangle: area = 12, perimeter = 14" : "$(pair.a) × $(pair.b) rectangle: area = $(pair.a * pair.b), perimeter = $(2 * (pair.a + pair.b)), diagonal² = $(pair.a^2 + pair.b^2)"
 
 # ╔═╡ bb000010-0000-4000-8000-000000000010
 md"## Host filesystem I/O (intentional static fallback)"
@@ -101,7 +97,7 @@ AbstractPlutoDingetjes = "~1.4.0"
 PLUTO_MANIFEST_TOML_CONTENTS = """
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.12.6"
+julia_version = "1.12.7"
 manifest_format = "2.0"
 project_hash = "226dbf2d0529309bb65a3f38c0a4880a96939bce"
 
