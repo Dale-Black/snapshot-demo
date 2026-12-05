@@ -25,7 +25,7 @@ md"""
 >
 > This notebook has **three** `@bind` widgets:
 > 1. a plain **slider** that compiles to WebAssembly and recomputes live;
-> 2. a `combine()`-shaped **multi-input widget** (color picker + slider → NamedTuple) that also compiles live to WebAssembly;
+> 2. a `combine()`-shaped **multi-input widget** (color dropdown + slider → NamedTuple) that also compiles live to WebAssembly;
 > 3. a **host-filesystem cell** (`readdir`) that cannot run in standalone browser WebAssembly, so it degrades cleanly to a static snapshot with a clear "Not interactive in this export" note.
 >
 > Interactivity is judged **per cell**, so one unsupported cell never sinks the rest. Because one cell fell back, the sidebar labels this notebook `limited`.
@@ -60,7 +60,7 @@ import AbstractPlutoDingetjes.Bonds
 begin
 	struct DuoWidget end
 	function Base.show(io::IO, ::MIME"text/html", ::DuoWidget)
-		write(io, "<span><input type=color value=\"#aabbcc\"><input type=range min=1 max=3 value=2></span>")
+		write(io, "<span style=\"display:inline-flex;align-items:center;gap:0.75rem\"><select style=\"padding:0.3rem 0.6rem;border-radius:0.5rem;border:1px solid var(--color-base-300);background:var(--color-base-100);color:var(--color-base-content);font:inherit\"><option selected value=\"#6064eb\">Periwinkle (#6064eb)</option><option value=\"#e2648b\">Rose (#e2648b)</option><option value=\"#3aa374\">Emerald (#3aa374)</option><option value=\"#e09624\">Amber (#e09624)</option><option value=\"#1a2230\">Ink (#1a2230)</option></select><input type=range min=1 max=5 value=2></span>")
 	end
 	Bonds.initial_value(::DuoWidget) = missing
 	Bonds.transform_value(::DuoWidget, raw) = raw === missing ? missing : (color=string(raw[1]), n=Int(raw[2]))
@@ -70,7 +70,7 @@ end
 @bind duo DuoWidget()
 
 # ╔═╡ bb000004-0000-4000-8000-000000000004
-duo === missing ? "color #aabbcc n 2" : "color $(duo.color) n $(duo.n)"
+duo === missing ? "color #6064eb n 2" : "color $(duo.color) n $(duo.n)"
 
 # ╔═╡ bb000010-0000-4000-8000-000000000010
 md"### ⚠️ Host filesystem I/O (intentional static fallback)"
