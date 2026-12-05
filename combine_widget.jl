@@ -2,7 +2,7 @@
 # v0.20.28
 
 #> [frontmatter]
-#> title = "Combined Widgets"
+#> title = "Combined Widgets & Fallback"
 
 using Markdown
 using InteractiveUtils
@@ -21,16 +21,14 @@ end
 
 # ╔═╡ bb000000-0000-4000-8000-000000000000
 md"""
-> ⚠️ **One cell works, one doesn't — on purpose.**
+> ⚠️ **Live cells + an intentional fallback, side by side.**
 >
-> This notebook has **two** `@bind` widgets:
-> 1. a plain **slider** that compiles fine — drag it below and it recomputes live;
-> 2. a `combine()`‑shaped widget (two `<input>`s → one value) that **WasmTarget can't
->    compile to WebAssembly yet**, so that cell is published as a static snapshot with a
->    clear "not interactive in this export" note.
+> This notebook has **three** `@bind` widgets:
+> 1. a plain **slider** that compiles to WebAssembly and recomputes live;
+> 2. a `combine()`-shaped **multi-input widget** (color picker + slider → NamedTuple) that also compiles live to WebAssembly;
+> 3. a **host-filesystem cell** (`readdir`) that cannot run in standalone browser WebAssembly, so it degrades cleanly to a static snapshot with a clear "Not interactive in this export" note.
 >
-> Interactivity is judged **per cell**, so a single unsupported widget doesn't sink the
-> rest. Because *something* fell back, the sidebar labels the whole notebook `limited`.
+> Interactivity is judged **per cell**, so one unsupported cell never sinks the rest. Because one cell fell back, the sidebar labels this notebook `limited`.
 """
 
 # ╔═╡ bb000008-0000-4000-8000-000000000008
@@ -50,21 +48,16 @@ end
 @bind k TinySlider(12)
 
 # ╔═╡ bb000007-0000-4000-8000-000000000007
-md"`k` = **$(k)**, and `k²` = **$(k^2)** — this updates as you drag."
+md"`k` = **$(k)**, and `k²` = **$(k^2)** (updates live as you drag)."
 
 # ╔═╡ bb000009-0000-4000-8000-000000000009
-md"### ⚠️ A `combine()`-shaped widget (not supported yet)"
+md"### ✅ A `combine()`-shaped widget (compiles to WebAssembly too)"
 
 # ╔═╡ bb000001-0000-4000-8000-000000000001
 import AbstractPlutoDingetjes.Bonds
 
 # ╔═╡ bb000002-0000-4000-8000-000000000002
 begin
-	# combine()-shaped widget: multiple <input> children, the client sends a
-	# Vector of child values, transform_value reshapes it server-side. No
-	# usable initial_value → the pipeline must introspect the rendered html
-	# (and the defining cell below SUPPRESSES its output with `;`, so the html
-	# can only come from the workspace's bond registry).
 	struct DuoWidget end
 	function Base.show(io::IO, ::MIME"text/html", ::DuoWidget)
 		write(io, "<span><input type=color value=\"#aabbcc\"><input type=range min=1 max=3 value=2></span>")
@@ -74,10 +67,23 @@ begin
 end
 
 # ╔═╡ bb000003-0000-4000-8000-000000000003
-duo_widget = @bind duo DuoWidget();
+@bind duo DuoWidget()
 
 # ╔═╡ bb000004-0000-4000-8000-000000000004
 duo === missing ? "color #aabbcc n 2" : "color $(duo.color) n $(duo.n)"
+
+# ╔═╡ bb000010-0000-4000-8000-000000000010
+md"### ⚠️ Host filesystem I/O (intentional static fallback)"
+
+# ╔═╡ bb000011-0000-4000-8000-000000000011
+@bind n_files TinySlider(5)
+
+# ╔═╡ bb000012-0000-4000-8000-000000000012
+let
+	entries = sort(filter(f -> !startswith(f, "."), readdir(pwd())))
+	shown = entries[1:min(n_files, length(entries))]
+	"Host repo files (first $(n_files)): " * join(shown, ", ")
+end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -113,5 +119,8 @@ version = "1.4.0"
 # ╠═bb000002-0000-4000-8000-000000000002
 # ╠═bb000003-0000-4000-8000-000000000003
 # ╠═bb000004-0000-4000-8000-000000000004
+# ╟─bb000010-0000-4000-8000-000000000010
+# ╠═bb000011-0000-4000-8000-000000000011
+# ╠═bb000012-0000-4000-8000-000000000012
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

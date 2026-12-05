@@ -16,7 +16,7 @@ browser** with no server and no kernel. Pick one from the sidebar:
 
 - **Interactive Slider**: a working `@bind` slider that recomputes instantly as you drag.
 - **Comparing Two Groups**: multiple interactive controls updating together.
-- **Combined Widgets**: *intentionally* shows a current WasmTarget limit (a `combine()`-shaped bond), published cleanly as a **static snapshot** and labelled `limited`.
+- **Combined Widgets & Fallback**: live sliders and a `combine()`-shaped widget alongside an intentional host-filesystem cell (`readdir`) that degrades cleanly to a **static snapshot** and labels the notebook `limited`.
 - **A static report**: a plain, read-only notebook. Not everything needs to be interactive.
 
 Everything here is one GitHub repo of `.jl` files, published automatically by
